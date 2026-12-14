@@ -1,0 +1,526 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Create professional product posts in seconds.
+          Free, private and easy to use.">
+
+    <meta name="theme-color" content="#F7F8FA">
+
+    <title>Product Studio — Create. Customize. Publish.</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+<header class="header">
+
+    <a class="brand" href="./">
+
+        <span class="brand-icon">PS</span>
+
+        <span>Product<span class="brand-accent">Studio</span></span>
+
+    </a>
+
+    <div class="header-actions">
+
+        <span class="free-badge">Free Studio</span>
+
+        <select id="language" aria-label="Language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+        </select>
+
+    </div>
+
+</header>
+
+<main class="workspace">
+
+    <section class="editor">
+
+        <div class="editor-intro">
+
+            <span class="eyebrow" data-i18n="eyebrow">
+                YOUR CREATIVE WORKSPACE
+            </span>
+
+            <h1 data-i18n="title">
+                Make your products stand out.
+            </h1>
+
+            <p data-i18n="subtitle">
+                Create beautiful product content in seconds.
+                No design skills needed.
+            </p>
+
+        </div>
+
+        <section class="panel">
+
+            <h2 data-i18n="productImage">Product image</h2>
+
+            <label class="upload-area" id="dropZone">
+
+                <input type="file"
+                       id="imageInput"
+                       accept="image/png,image/jpeg,image/webp"
+                       hidden>
+
+                <span class="upload-icon">↑</span>
+
+                <strong id="uploadTitle" data-i18n="uploadTitle">
+                    Upload your product photo
+                </strong>
+
+                <span id="uploadDescription"
+                      data-i18n="uploadDescription">
+                    Click to browse or drag and drop
+                </span>
+
+                <small>PNG, JPG, WEBP</small>
+
+            </label>
+
+            <div id="imageInfo" class="image-info" hidden>
+
+                <span id="imageName"></span>
+
+                <button type="button"
+                        id="removeImage"
+                        class="text-button"
+                        data-i18n="remove">
+                    Remove
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2 data-i18n="productDetails">Product details</h2>
+
+            <div class="field">
+
+                <label for="productName" data-i18n="productName">
+                    Product name
+                </label>
+
+                <input id="productName"
+                       type="text"
+                       maxlength="100"
+                       placeholder="Minimalist Desk Lamp">
+
+            </div>
+
+            <div class="field">
+
+                <label for="description" data-i18n="description">
+                    Short description
+                </label>
+
+                <textarea id="description"
+                          rows="3"
+                          maxlength="180"
+                          placeholder="Beautiful lighting for your everyday space."></textarea>
+
+            </div>
+
+            <div class="field-grid">
+
+                <div class="field">
+
+                    <label for="price" data-i18n="price">
+                        Price
+                    </label>
+
+                    <input id="price"
+                           type="text"
+                           inputmode="decimal"
+                           maxlength="16"
+                           placeholder="29.99">
+
+                </div>
+
+                <div class="field">
+
+                    <label for="currency" data-i18n="currency">
+                        Currency
+                    </label>
+
+                    <select id="currency">
+                        <option value="USD">USD ($)</option>
+                        <option value="BRL">BRL (R$)</option>
+                        <option value="EUR">EUR (€)</option>
+                        <option value="GBP">GBP (£)</option>
+                        <option value="CAD">CAD ($)</option>
+                        <option value="AUD">AUD ($)</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="field-grid">
+
+                <div class="field">
+
+                    <label for="oldPrice" data-i18n="oldPrice">
+                        Original price
+                    </label>
+
+                    <input id="oldPrice"
+                           type="text"
+                           inputmode="decimal"
+                           maxlength="16"
+                           placeholder="39.99">
+
+                </div>
+
+                <div class="field">
+
+                    <label for="discount" data-i18n="discount">
+                        Discount
+                    </label>
+
+                    <output id="discount" class="discount-output">
+                        —
+                    </output>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2 data-i18n="branding">Your brand</h2>
+
+            <div class="field">
+
+                <label for="brandName" data-i18n="brandName">
+                    Brand name
+                </label>
+
+                <input id="brandName"
+                       type="text"
+                       maxlength="50"
+                       placeholder="YOUR BRAND">
+
+            </div>
+
+            <div class="field">
+
+                <label for="cta" data-i18n="cta">
+                    Call to action
+                </label>
+
+                <input id="cta"
+                       type="text"
+                       maxlength="40"
+                       value="SHOP NOW">
+
+            </div>
+
+            <div class="field-grid">
+
+                <div class="field">
+
+                    <label for="primaryColor" data-i18n="primaryColor">
+                        Primary color
+                    </label>
+
+                    <div class="color-control">
+
+                        <input id="primaryColor"
+                               type="color"
+                               value="#263F35">
+
+                        <span id="primaryHex">#263F35</span>
+
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="backgroundColor" data-i18n="backgroundColor">
+                        Background
+                    </label>
+
+                    <div class="color-control">
+
+                        <input id="backgroundColor"
+                               type="color"
+                               value="#F3EDE2">
+
+                        <span id="backgroundHex">#F3EDE2</span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="field">
+
+                <label data-i18n="palettes">
+                    Color palettes
+                </label>
+
+                <div class="palettes">
+
+                    <button type="button"
+                            class="palette active"
+                            data-primary="#263F35"
+                            data-background="#F3EDE2"
+                            aria-label="Forest palette"
+                            style="--primary:#263F35;--background:#F3EDE2">
+                    </button>
+
+                    <button type="button"
+                            class="palette"
+                            data-primary="#722F37"
+                            data-background="#FFF8ED"
+                            aria-label="Wine palette"
+                            style="--primary:#722F37;--background:#FFF8ED">
+                    </button>
+
+                    <button type="button"
+                            class="palette"
+                            data-primary="#203B70"
+                            data-background="#EEF3FC"
+                            aria-label="Ocean palette"
+                            style="--primary:#203B70;--background:#EEF3FC">
+                    </button>
+
+                    <button type="button"
+                            class="palette"
+                            data-primary="#222222"
+                            data-background="#F5F5F5"
+                            aria-label="Monochrome palette"
+                            style="--primary:#222222;--background:#F5F5F5">
+                    </button>
+
+                    <button type="button"
+                            class="palette"
+                            data-primary="#8B5038"
+                            data-background="#F8E8DD"
+                            aria-label="Terracotta palette"
+                            style="--primary:#8B5038;--background:#F8E8DD">
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2 data-i18n="design">Design settings</h2>
+
+            <div class="field">
+
+                <label for="template" data-i18n="template">
+                    Template
+                </label>
+
+                <select id="template">
+                    <option value="minimal">Minimal</option>
+                    <option value="modern">Modern</option>
+                    <option value="bold">Bold</option>
+                </select>
+
+            </div>
+
+            <div class="field">
+
+                <label for="format" data-i18n="format">
+                    Image format
+                </label>
+
+                <select id="format">
+                    <option value="portrait">
+                        Portrait — 1080 × 1350
+                    </option>
+                    <option value="square">
+                        Square — 1080 × 1080
+                    </option>
+                    <option value="story">
+                        Story — 1080 × 1920
+                    </option>
+                </select>
+
+            </div>
+
+            <label class="checkbox-field">
+
+                <input type="checkbox"
+                       id="showPrice"
+                       checked>
+
+                <span data-i18n="showPrice">Show price</span>
+
+            </label>
+
+            <label class="checkbox-field">
+
+                <input type="checkbox"
+                       id="showDiscount"
+                       checked>
+
+                <span data-i18n="showDiscount">Show discount</span>
+
+            </label>
+
+            <label class="checkbox-field">
+
+                <input type="checkbox"
+                       id="showDescription"
+                       checked>
+
+                <span data-i18n="showDescription">
+                    Show description
+                </span>
+
+            </label>
+
+        </section>
+
+        <button type="button"
+                id="resetButton"
+                class="secondary-button"
+                data-i18n="reset">
+            Reset design
+        </button>
+
+    </section>
+
+    <section class="preview">
+
+        <div class="preview-header">
+
+            <div>
+
+                <h2 data-i18n="livePreview">Live preview</h2>
+
+                <p id="dimensions">1080 × 1350 px</p>
+
+            </div>
+
+            <span class="live-indicator" data-i18n="live">
+                Live
+            </span>
+
+        </div>
+
+        <div class="canvas-wrapper">
+
+            <canvas id="designCanvas"
+                    width="1080"
+                    height="1350"
+                    aria-label="Product design preview">
+            </canvas>
+
+        </div>
+
+        <div class="export-actions">
+
+            <button type="button"
+                    id="downloadPNG"
+                    class="primary-button"
+                    disabled
+                    data-i18n="downloadPNG">
+                Download PNG
+            </button>
+
+            <button type="button"
+                    id="downloadJPG"
+                    class="secondary-button"
+                    disabled
+                    data-i18n="downloadJPG">
+                Download JPG
+            </button>
+
+        </div>
+
+        <section class="caption-panel">
+
+            <div class="caption-header">
+
+                <h2 data-i18n="caption">Social media caption</h2>
+
+                <button type="button"
+                        id="copyCaption"
+                        class="text-button"
+                        disabled
+                        data-i18n="copy">
+                    Copy
+                </button>
+
+            </div>
+
+            <textarea id="generatedCaption"
+                      rows="5"
+                      aria-label="Generated social media caption"
+                      placeholder="Your caption will appear here..."></textarea>
+
+        </section>
+
+        <div class="privacy-note">
+
+            <span class="privacy-icon">✓</span>
+
+            <div>
+
+                <strong data-i18n="privacyTitle">
+                    Private by design
+                </strong>
+
+                <p data-i18n="privacyDescription">
+                    Your images stay on your device.
+                    No uploads. No account required.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+
+    <span>Product Studio</span>
+
+    <span data-i18n="footer">
+        Create freely. Publish confidently.
+    </span>
+
+    <span>v0.1</span>
+
+</footer>
+
+<div id="toast"
+     class="toast"
+     role="status"
+     aria-live="polite"
+     hidden>
+</div>
+
+</body>
+</html>

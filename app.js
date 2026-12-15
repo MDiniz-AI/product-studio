@@ -8,6 +8,15 @@
 
 const $ = (id) => document.getElementById(id);
 
+// Optional analytics must never interrupt the editor.
+function trackUsage(event, parameters = {}) {
+    try {
+        window.ProductAnalytics?.track(event, parameters);
+    } catch {
+        // Analytics is optional.
+    }
+}
+
 const canvas = $("designCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -222,6 +231,7 @@ function t(key) {
 }
 
 function applyLanguage() {
+    translateExtras();
     document.documentElement.lang =
         state.language === "pt" ? "pt-BR" : "en";
 
@@ -701,6 +711,7 @@ async function loadImage(file) {
         render();
 
         notify(t("imageLoaded"));
+        trackUsage("image_loaded");
 
     } catch (error) {
         if (request === state.imageRequest) {
@@ -1425,12 +1436,18 @@ function downloadDesign(type) {
 
         link.click();
         link.remove();
+        if (!dismissed) support.hidden = false;
 
         setTimeout(() => {
             URL.revokeObjectURL(url);
         }, 10000);
 
         notify(t("downloaded"));
+        trackUsage("design_exported", {
+            template: data.template,
+            format: data.format,
+            file_type: extension
+        });
 
     }, type, 0.95);
 }
@@ -1454,6 +1471,7 @@ async function copyCaption() {
         await navigator.clipboard.writeText(text);
 
         notify(t("copied"));
+        trackUsage("caption_copied");
 
     } catch {
         field.focus();
@@ -1467,6 +1485,7 @@ async function copyCaption() {
             }
 
             notify(t("copied"));
+            trackUsage("caption_copied");
 
         } catch {
             notify(t("copyError"), true);
@@ -1600,12 +1619,19 @@ document.querySelectorAll(".palette")
         });
     });
 
+$("template").addEventListener("change", () => {
+    trackUsage("template_selected", {
+        template: $("template").value
+    });
+});
+
 $("language").addEventListener("change", (event) => {
     state.language =
         event.target.value === "pt" ? "pt" : "en";
 
     applyLanguage();
     render();
+    trackUsage("language_changed", { language: state.language });
 });
 
 $("downloadPNG").addEventListener("click", () => {
@@ -1637,6 +1663,80 @@ $("resetButton").addEventListener(
 /* ========================================
    INITIALIZATION
 ======================================== */
+
+// Optional support appears only after a successful export request.
+const support = document.createElement("aside");
+support.hidden = true;
+support.setAttribute("aria-live","polite");
+support.style.cssText = "background:#eef6f0;color:#203e32;padding:16px;border-radius:14px;margin:12px 0;line-height:1.5";
+const invitation = document.createElement("span");
+const donate = document.createElement("a");
+donate.href = "https://ko-fi.com/freewilltools";
+donate.target = "_blank";
+donate.rel = "noopener noreferrer";
+donate.style.cssText = "display:inline-block;color:#184633;font-weight:700;text-decoration:underline;margin:6px 14px 0 0";
+const dismiss = document.createElement("button");
+dismiss.type = "button";
+dismiss.style.cssText = "border:0;background:transparent;color:#31493e;cursor:pointer;padding:8px";
+let dismissed = false;
+dismiss.onclick = () => {
+    dismissed = true;
+    support.hidden = true;
+    $("downloadJPG").focus({preventScroll:true});
+};
+support.append(invitation, document.createElement("br"), donate, dismiss);
+$("downloadJPG").parentElement.after(support);
+
+const privacyNote = document.createElement("p");
+privacyNote.style.cssText = "color:#385248;font-size:14px;line-height:1.5;margin:12px 0";
+const demo = document.createElement("button");
+demo.type = "button";
+demo.style.cssText = "cursor:pointer;border:1px solid #28503f;background:white;color:#234536;border-radius:10px;padding:10px 16px;font-weight:600;margin-bottom:14px";
+dropZone.before(privacyNote, demo);
+function translateExtras() {
+    const pt = state.language === "pt";
+    privacyNote.textContent = pt ? "Sua foto fica neste dispositivo. Sem cadastro." : "Your photo stays on this device. No sign-up needed.";
+    demo.textContent = pt ? "Testar com um exemplo" : "Try an example";
+    invitation.textContent = pt ? "O Product Studio te ajudou? Seu apoio é opcional e ajuda a manter as ferramentas gratuitas." : "Did Product Studio help you? Optional contributions help keep our tools free.";
+    donate.textContent = pt ? "Apoiar no Ko-fi ↗" : "Support us on Ko-fi ↗";
+    dismiss.textContent = pt ? "Agora não" : "Not now";
+}
+
+demo.onclick = () => {
+    const pt = state.language === "pt";
+    if (state.image || ["productName","description","price","oldPrice","brandName"].some(id => $(id).value.trim())) {
+        if (!confirm(pt ? "Substituir a imagem e os dados do produto pelo exemplo?" : "Replace the image and product details with the example?")) return;
+    }
+    const sample = document.createElement("canvas");
+    sample.width = 900;
+    sample.height = 620;
+    const c = sample.getContext("2d");
+    c.fillStyle = "#f7f2e9";
+    c.fillRect(0,0,900,620);
+    c.fillStyle = "#d6c9b8";
+    c.beginPath(); c.ellipse(476,501,270,28,0,0,Math.PI*2); c.fill();
+    c.strokeStyle = "#a64e33"; c.lineWidth = 42;
+    c.beginPath(); c.arc(611,290,103,0,Math.PI*2); c.stroke();
+    const glaze = c.createLinearGradient(211,0,619,0);
+    glaze.addColorStop(0,"#b45134"); glaze.addColorStop(.32,"#e79266"); glaze.addColorStop(1,"#923e28");
+    c.fillStyle = glaze;
+    c.beginPath(); c.roundRect(211,147,408,353,[12,12,99,99]); c.fill();
+    c.fillStyle = "#72351f"; c.strokeStyle = "#f7b58b"; c.lineWidth = 10;
+    c.beginPath(); c.ellipse(415,147,199,32,0,0,Math.PI*2); c.fill(); c.stroke();
+    c.fillStyle = "#fff0cf"; c.beginPath(); c.arc(410,330,56,0,Math.PI*2); c.fill();
+    state.imageRequest++;
+    state.image = sample;
+    state.imageName = "demo.png";
+    $("imageInput").value = "";
+    $("imageName").textContent = state.imageName;
+    $("imageInfo").hidden = false;
+    $("productName").value = pt ? "Caneca de cerâmica" : "Ceramic Mug";
+    $("description").value = pt ? "Acabamento terracota • 350 ml" : "Terracotta finish • 350 ml";
+    $("price").value = "15";
+    $("oldPrice").value = "20";
+    $("brandName").value = "SOL";
+    render();
+};
 
 applyLanguage();
 render();

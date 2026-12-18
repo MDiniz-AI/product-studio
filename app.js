@@ -292,40 +292,48 @@ function notify(message, error = false) {
    PRICE PROCESSING
 ======================================== */
 
+// Convert decimal digits directly to integer cents. Avoid multiplying
+// binary floating-point prices by 100 (which can lose a cent).
+function decimalCents(text) {
+    const [whole, fraction = ""] = text.split(".");
+    const cents = Number(whole + fraction.padEnd(2, "0"));
+
+    return Number.isSafeInteger(cents) ? cents : null;
+}
+
+function priceCents(value) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+        return null;
+    }
+
+    const text = String(value);
+    if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+
+    return decimalCents(text);
+}
+
 function parsePrice(value) {
-    let text = String(value).trim();
+    // Grouped thousands must contain exactly three digits per group.
+    // Accept English, Brazilian and common space-grouped formats.
+    let text = String(value).trim().replace(/[\u00a0\u202f]/g, " ");
 
-    if (!text) return null;
-
-    text = text.replace(/\s/g, "");
-
-    if (!/^\d[\d.,]*$/.test(text)) {
+    if (/^\d+(?:[.,]\d{1,2})?$/.test(text)) {
+        text = text.replace(",", ".");
+    } else if (/^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(text)) {
+        text = text.replace(/,/g, "");
+    } else if (/^\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(text)) {
+        text = text.replace(/\./g, "").replace(",", ".");
+    } else if (/^\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?$/.test(text)) {
+        text = text.replace(/ /g, "").replace(",", ".");
+    } else {
         return null;
     }
 
-    if (text.includes(",") && text.includes(".")) {
-        if (text.lastIndexOf(",") > text.lastIndexOf(".")) {
-            text = text.replace(/\./g, "").replace(",", ".");
-        } else {
-            text = text.replace(/,/g, "");
-        }
-    } else if (text.includes(",")) {
-        if (/^\d{1,3}(,\d{3})+$/.test(text)) {
-            text = text.replace(/,/g, "");
-        } else {
-            text = text.replace(",", ".");
-        }
-    } else if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
-        text = text.replace(/\./g, "");
-    }
-
-    if (!/^\d+(\.\d{1,2})?$/.test(text)) {
-        return null;
-    }
-
+    const cents = decimalCents(text);
     const number = Number(text);
 
-    return Number.isFinite(number) && number >= 0
+    // Reject amounts that would change when represented as a JS number.
+    return cents !== null && priceCents(number) === cents
         ? number
         : null;
 }
@@ -343,19 +351,15 @@ function formatPrice(value, currency) {
 }
 
 function calculateDiscount(price, oldPrice) {
-    if (
-        price === null ||
-        oldPrice === null ||
-        oldPrice <= price ||
-        oldPrice <= 0
-    ) {
+    const current = priceCents(price);
+    const original = priceCents(oldPrice);
+
+    if (current === null || original === null || original <= current) {
         return 0;
     }
 
-    return Math.min(
-        100,
-        Math.floor(((oldPrice - price) / oldPrice) * 100)
-    );
+    // Integer division rounds down without binary floating-point errors.
+    return Number((100n * BigInt(original - current)) / BigInt(original));
 }
 
 
